@@ -1,8 +1,10 @@
+// Local storage helpers and settings validation (classic script, no import/export).
+const Storage = (function () {
 // Local storage helpers. Everything stays in this browser.
 // If storage is blocked (private browsing, strict settings) the app keeps
 // working from memory for the current page visit and shows a warning.
 
-export const DEFAULT_SETTINGS = Object.freeze({
+const DEFAULT_SETTINGS = Object.freeze({
   work: 25,
   short: 5,
   long: 15,
@@ -12,7 +14,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 });
 
 // Allowed whole-number ranges, in minutes (untilLong is a count).
-export const LIMITS = Object.freeze({
+const LIMITS = Object.freeze({
   work: [1, 180],
   short: [1, 60],
   long: [1, 120],
@@ -36,7 +38,7 @@ try {
   persistent = false;
 }
 
-export function isPersistent() {
+function isPersistent() {
   return persistent;
 }
 
@@ -76,7 +78,7 @@ function writeJSON(key, value) {
   return writeRaw(key, JSON.stringify(value));
 }
 
-export function uid() {
+function uid() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
@@ -84,7 +86,7 @@ export function uid() {
  * Check user-entered settings. Values arrive as strings from the form.
  * Returns the cleaned values and a message per invalid field.
  */
-export function validateSettings(raw) {
+function validateSettings(raw) {
   const value = {};
   const errors = {};
 
@@ -109,14 +111,14 @@ export function validateSettings(raw) {
   return { valid: Object.keys(errors).length === 0, value, errors };
 }
 
-export function loadSettings() {
+function loadSettings() {
   const stored = readJSON(KEYS.settings, {});
   const source = stored && typeof stored === 'object' ? stored : {};
   const { value } = validateSettings({ ...DEFAULT_SETTINGS, ...source });
   return { ...DEFAULT_SETTINGS, ...value };
 }
 
-export function saveSettings(settings) {
+function saveSettings(settings) {
   return writeJSON(KEYS.settings, settings);
 }
 
@@ -131,7 +133,7 @@ function isValidSession(s) {
   );
 }
 
-export function loadSessions() {
+function loadSessions() {
   const list = readJSON(KEYS.sessions, []);
   if (!Array.isArray(list)) return [];
   return list.filter(isValidSession).map((s) => ({
@@ -143,21 +145,21 @@ export function loadSessions() {
   }));
 }
 
-export function saveSessions(sessions) {
+function saveSessions(sessions) {
   return writeJSON(KEYS.sessions, sessions);
 }
 
 /** Focus sessions completed in the current cycle. Ignored if it no longer fits the settings. */
-export function loadCycle(untilLong) {
+function loadCycle(untilLong) {
   const count = readJSON(KEYS.cycle, 0);
   return Number.isInteger(count) && count >= 0 && count < untilLong ? count : 0;
 }
 
-export function saveCycle(count) {
+function saveCycle(count) {
   return writeJSON(KEYS.cycle, count);
 }
 
-export function clearAll() {
+function clearAll() {
   for (const key of Object.values(KEYS)) {
     memory.delete(key);
     if (persistent) {
@@ -169,3 +171,6 @@ export function clearAll() {
     }
   }
 }
+
+  return { DEFAULT_SETTINGS, LIMITS, isPersistent, uid, validateSettings, loadSettings, saveSettings, loadSessions, saveSessions, loadCycle, saveCycle, clearAll };
+})();

@@ -27,11 +27,12 @@ Students lose focus during long study sessions and forget to take breaks. Phone 
 - [x] Keyboard shortcuts: Space = start or pause, R = reset, S = skip
 - [x] Inline validation, empty and error states; no `alert()`
 - [x] Responsive layout for 375, 768, 1024 and 1440 px
+- [x] Works when opened directly from disk, on a local server and on Netlify or Vercel (checked in Chromium)
 - [ ] Browser and device testing results (to be completed)
 - [ ] Lighthouse scores (to be recorded after deployment)
 
 ## Tech Stack
-HTML5, CSS3 (custom properties, Flexbox, Grid, media queries), vanilla JavaScript (ES6 modules, classes, timestamps, localStorage, Web Audio, Notifications API). No framework, CSS framework or jQuery.
+HTML5, CSS3 (custom properties, Flexbox, Grid, media queries), vanilla JavaScript (ES6 classes and functions, timestamps, localStorage, Web Audio, Notifications API). No framework, CSS framework or jQuery.
 
 ## Screenshots
 `<add screenshots of the Timer, Statistics and Settings screens to assets/images/ and link them here>`
@@ -61,10 +62,11 @@ pomodoro-focus-timer/
 ```
 
 ## How to Run Locally
-1. `git clone <repo-url>` and open the **`pomodoro-focus-timer`** folder itself in VS Code (File → Open Folder). The folder that contains `index.html` must be the one you open.
-2. Right-click `index.html` → **Open with Live Server**.
-   Alternatively, in a terminal inside that folder: `python -m http.server 8000` (Windows: `py -m http.server 8000`), then open `http://localhost:8000`.
-3. Do **not** double-click `index.html`. Browsers block the JavaScript modules when a page is opened from `file://`, and the page will not work.
+1. Extract the zip (or `git clone <repo-url>`).
+2. Double-click `index.html`. It opens in your browser and works without a server.
+3. Optional: in VS Code, right-click `index.html` → **Open with Live Server**. Open the `pomodoro-focus-timer` folder itself (the one that contains `index.html`).
+
+The scripts are loaded as normal (classic) scripts in the order `storage.js`, `ui.js`, `app.js`, so the page works from a file, on Live Server, and on Netlify or Vercel.
 
 ## Testing
 Logic tests for the timer engine, statistics and settings validation were run with a simulated clock (16 tests, all passing). They cover the focus to break cycle, the long break, skip and reset not recording sessions, pause and resume, a tab that was asleep, the auto-advance preview, streaks, local-date keys and settings validation.

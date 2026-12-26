@@ -1,20 +1,9 @@
-// Application logic for the Pomodoro Focus Timer.
+// Application logic: timer engine, statistics and page controller (classic script).
+(function () {
+const { DEFAULT_SETTINGS, LIMITS, clearAll, isPersistent, loadCycle, loadSessions, loadSettings,
+  saveCycle, saveSessions, saveSettings, uid, validateSettings } = Storage;
+const ui = UI;
 // This file holds three parts: the timer engine, the statistics helpers and the page controller.
-import {
-  DEFAULT_SETTINGS,
-  LIMITS,
-  clearAll,
-  isPersistent,
-  loadCycle,
-  loadSessions,
-  loadSettings,
-  saveCycle,
-  saveSessions,
-  saveSettings,
-  uid,
-  validateSettings,
-} from './storage.js';
-import * as ui from './ui.js';
 
 // ===================== Timer engine =====================
 // Timer engine for the Pomodoro cycle.
@@ -504,3 +493,5 @@ function bindEvents() {
 }
 
 init();
+
+})();

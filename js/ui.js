@@ -1,21 +1,23 @@
+// DOM rendering, sound and notifications (classic script, no import/export).
+const UI = (function () {
 // DOM rendering. Text is written with textContent or createElement, never with
 // innerHTML, so a task label typed by the user cannot inject markup.
 
 const $ = (id) => document.getElementById(id);
 
 const RING_RADIUS = 54;
-export const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 const DEFAULT_TITLE = 'Pomodoro Focus Timer';
 const STATUS_LABELS = { idle: 'Start', running: 'Pause', paused: 'Resume', preview: 'Start now' };
 
-export const PHASE_NAMES = { work: 'Focus', short: 'Short break', long: 'Long break' };
+const PHASE_NAMES = { work: 'Focus', short: 'Short break', long: 'Long break' };
 
 const PHASES_WORK = 'work';
 const PHASES_SHORT = 'short';
 
 const pad = (n) => String(n).padStart(2, '0');
 
-export function formatClock(ms) {
+function formatClock(ms) {
   const totalSeconds = Math.ceil(ms / 1000); // round up so 00:00 only shows at the very end
   return `${pad(Math.floor(totalSeconds / 60))}:${pad(totalSeconds % 60)}`;
 }
@@ -40,7 +42,7 @@ function formatDateTime(timestamp) {
   });
 }
 
-export function initRing() {
+function initRing() {
   const ring = $('ring');
   ring.style.strokeDasharray = `${RING_LENGTH} ${RING_LENGTH}`;
   ring.style.strokeDashoffset = '0';
@@ -58,7 +60,7 @@ function cycleText(state) {
   return 'Long break. The next cycle starts after it.';
 }
 
-export function renderTimer(state) {
+function renderTimer(state) {
   const clockText = formatClock(state.remainingMs);
   const fraction = state.totalMs > 0 ? state.remainingMs / state.totalMs : 0;
 
@@ -84,7 +86,7 @@ export function renderTimer(state) {
       : `${clockText} · ${PHASE_NAMES[state.phase]} · Pomodoro`;
 }
 
-export function renderStats(summary, sessions) {
+function renderStats(summary, sessions) {
   $('stat-today').textContent = formatMinutes(summary.today.minutes);
   $('stat-today-sub').textContent = pluralize(summary.today.count, 'session');
   $('stat-week').textContent = formatMinutes(summary.last7.minutes);
@@ -153,7 +155,7 @@ function renderLog(sessions) {
   $('log-empty').hidden = rows.length > 0;
 }
 
-export function renderNotificationStatus() {
+function renderNotificationStatus() {
   const state = notificationState();
   const messages = {
     granted: 'Notifications are on. You will be told when a session ends while this tab is in the background.',
@@ -165,12 +167,12 @@ export function renderNotificationStatus() {
   $('btn-notify').disabled = state === 'granted' || state === 'unsupported' || state === 'denied';
 }
 
-export function notificationState() {
+function notificationState() {
   if (!('Notification' in window)) return 'unsupported';
   return Notification.permission;
 }
 
-export function notify(title, body) {
+function notify(title, body) {
   if (notificationState() !== 'granted' || !document.hidden) return false;
   try {
     new Notification(title, { body, silent: true });
@@ -183,7 +185,7 @@ export function notify(title, body) {
 
 let noticeTimer = null;
 
-export function notice(message, kind = 'ok', { sticky = false } = {}) {
+function notice(message, kind = 'ok', { sticky = false } = {}) {
   const el = $('notice');
   clearTimeout(noticeTimer);
   el.textContent = message;
@@ -199,7 +201,7 @@ export function notice(message, kind = 'ok', { sticky = false } = {}) {
 let announceTimer = null;
 
 /** Text for screen readers. Cleared first so repeated messages are announced again. */
-export function announce(message) {
+function announce(message) {
   const el = $('announce');
   el.textContent = '';
   clearTimeout(announceTimer);
@@ -208,7 +210,7 @@ export function announce(message) {
   }, 60);
 }
 
-export function showFieldErrors(errors) {
+function showFieldErrors(errors) {
   for (const key of ['work', 'short', 'long', 'untilLong']) {
     const input = $(`set-${key}`);
     const message = errors[key] ?? '';
@@ -223,7 +225,7 @@ export function showFieldErrors(errors) {
 
 let audioCtx = null;
 
-export function unlockAudio() {
+function unlockAudio() {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
@@ -234,7 +236,7 @@ export function unlockAudio() {
   }
 }
 
-export function playChime() {
+function playChime() {
   if (!audioCtx || audioCtx.state !== 'running') return false;
   const t0 = audioCtx.currentTime;
   [660, 880, 990].forEach((frequency, i) => {
@@ -252,3 +254,6 @@ export function playChime() {
   });
   return true;
 }
+
+  return { RING_LENGTH, PHASE_NAMES, formatClock, initRing, renderTimer, renderStats, renderNotificationStatus, notificationState, notify, notice, announce, showFieldErrors, unlockAudio, playChime };
+})();
