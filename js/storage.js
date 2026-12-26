@@ -16,7 +16,7 @@ export const LIMITS = Object.freeze({
   work: [1, 180],
   short: [1, 60],
   long: [1, 120],
-  untilLong: [2, 10],
+  untilLong: [1, 10],
 });
 
 const KEYS = Object.freeze({
