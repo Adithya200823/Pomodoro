@@ -479,6 +479,12 @@ function bindEvents() {
     ui.unlockAudio();
     timer.toggle();
   });
+  $('task-label').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.currentTarget.blur();
+    }
+  });
   $('btn-reset').addEventListener('click', () => timer.reset());
   $('btn-skip').addEventListener('click', () => timer.skip());
 
