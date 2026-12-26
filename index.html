@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Pomodoro Focus Timer: 25-minute focus sessions with short and long breaks, a session log and a 7-day summary. Runs entirely in your browser." />
+    <title>Pomodoro Focus Timer</title>
+    <link rel="icon" href="./assets/icons/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body data-phase="work">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <h1>Pomodoro Focus Timer</h1>
+      </div>
+      <nav class="tabs" aria-label="Main">
+        <button type="button" class="tab" data-view="timer" aria-current="page">Timer</button>
+        <button type="button" class="tab" data-view="stats">Statistics</button>
+        <button type="button" class="tab" data-view="settings">Settings</button>
+      </nav>
+    </header>
+
+    <main id="main" class="container">
+      <p id="notice" class="notice" role="status" hidden></p>
+      <p id="announce" class="sr-only" aria-live="polite"></p>
+
+      <!-- Timer view -->
+      <section id="view-timer" class="view" aria-labelledby="timer-heading">
+        <h2 id="timer-heading" class="sr-only">Timer</h2>
+        <p id="phase-label" class="phase-label">Focus</p>
+
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle class="ring-track" cx="60" cy="60" r="54"></circle>
+            <circle id="ring" class="ring-progress" cx="60" cy="60" r="54"></circle>
+          </svg>
+          <div id="clock" class="clock" role="timer" aria-label="Time remaining">25:00</div>
+        </div>
+
+        <p id="cycle-info" class="cycle"></p>
+        <p id="preview" class="preview" hidden></p>
+
+        <div class="controls">
+          <button id="btn-start" type="button" class="btn btn-primary">Start</button>
+          <button id="btn-reset" type="button" class="btn">Reset</button>
+          <button id="btn-skip" type="button" class="btn">Skip</button>
+        </div>
+
+        <div class="field">
+          <label for="task-label">What are you working on? (optional)</label>
+          <input id="task-label" type="text" maxlength="60" autocomplete="off" placeholder="e.g. DBMS unit 3" />
+          <p class="hint">The label is saved with the session when it finishes.</p>
+        </div>
+
+        <p class="hint">Keyboard: Space start or pause · R reset · S skip</p>
+      </section>
+
+      <!-- Statistics view -->
+      <section id="view-stats" class="view stats-view" aria-labelledby="stats-heading" hidden>
+        <h2 id="stats-heading">Statistics</h2>
+
+        <div class="stat-grid">
+          <article class="card">
+            <h3>Focus today</h3>
+            <p id="stat-today" class="stat-value">0 min</p>
+            <p id="stat-today-sub" class="stat-sub">0 sessions</p>
+          </article>
+          <article class="card">
+            <h3>Last 7 days</h3>
+            <p id="stat-week" class="stat-value">0 min</p>
+            <p id="stat-week-sub" class="stat-sub">0 sessions</p>
+          </article>
+          <article class="card">
+            <h3>Streak</h3>
+            <p id="stat-streak" class="stat-value">0 days</p>
+            <p class="stat-sub">Days in a row with at least one session</p>
+          </article>
+        </div>
+
+        <section class="card" aria-labelledby="chart-heading">
+          <h3 id="chart-heading">Focus minutes per day</h3>
+          <ol id="bars" class="bars"></ol>
+        </section>
+
+        <section class="card" aria-labelledby="log-heading">
+          <h3 id="log-heading" tabindex="-1">Session log</h3>
+          <p id="log-empty" class="empty">No focus sessions yet. Finish one and it will appear here.</p>
+          <div class="table-wrap">
+            <table id="log-table" hidden>
+              <caption class="sr-only">Completed focus sessions, newest first</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Date and time</th>
+                  <th scope="col">Task</th>
+                  <th scope="col">Minutes</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="log-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- Settings view -->
+      <section id="view-settings" class="view settings-view" aria-labelledby="settings-heading" hidden>
+        <h2 id="settings-heading">Settings</h2>
+
+        <form id="settings-form" class="card settings-form" novalidate>
+          <div class="settings-grid">
+            <div class="field">
+              <label for="set-work">Focus length (minutes)</label>
+              <input id="set-work" type="number" inputmode="numeric" min="1" max="180" step="1" aria-describedby="err-work" />
+              <p id="err-work" class="field-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="set-short">Short break (minutes)</label>
+              <input id="set-short" type="number" inputmode="numeric" min="1" max="60" step="1" aria-describedby="err-short" />
+              <p id="err-short" class="field-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="set-long">Long break (minutes)</label>
+              <input id="set-long" type="number" inputmode="numeric" min="1" max="120" step="1" aria-describedby="err-long" />
+              <p id="err-long" class="field-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="set-untilLong">Focus sessions before a long break</label>
+              <input id="set-untilLong" type="number" inputmode="numeric" min="2" max="10" step="1" aria-describedby="err-untilLong" />
+              <p id="err-untilLong" class="field-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <label class="checkbox">
+            <input id="set-sound" type="checkbox" />
+            <span>Play a chime when a session ends</span>
+          </label>
+          <label class="checkbox">
+            <input id="set-auto" type="checkbox" />
+            <span>Start the next session automatically after a 5-second preview</span>
+          </label>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Save settings</button>
+            <button id="btn-defaults" type="button" class="btn">Restore defaults</button>
+          </div>
+          <p class="hint">Changes to lengths apply from the next session if a timer is already running.</p>
+        </form>
+
+        <section class="card">
+          <h3>Notifications</h3>
+          <p id="notify-status" class="stat-sub">Checking notification support…</p>
+          <div class="actions">
+            <button id="btn-notify" type="button" class="btn">Allow notifications</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Your data</h3>
+          <p class="stat-sub">Sessions and settings are stored only in this browser. Nothing is sent to a server.</p>
+          <div class="actions">
+            <button id="btn-clear" type="button" class="btn btn-danger">Erase all data</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Pomodoro Focus Timer · JavaScript capstone · KG College of Arts and Science</p>
+    </footer>
+  </body>
+</html>
