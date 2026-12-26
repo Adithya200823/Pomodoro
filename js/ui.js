@@ -10,6 +10,9 @@ const STATUS_LABELS = { idle: 'Start', running: 'Pause', paused: 'Resume', previ
 
 export const PHASE_NAMES = { work: 'Focus', short: 'Short break', long: 'Long break' };
 
+const PHASES_WORK = 'work';
+const PHASES_SHORT = 'short';
+
 const pad = (n) => String(n).padStart(2, '0');
 
 export function formatClock(ms) {
@@ -43,6 +46,18 @@ export function initRing() {
   ring.style.strokeDashoffset = '0';
 }
 
+function cycleText(state) {
+  const count = state.cycleCount;
+  const total = state.untilLong;
+  if (state.phase === PHASES_WORK) {
+    return `Focus session ${count + 1} of ${total} before a long break`;
+  }
+  if (state.phase === PHASES_SHORT) {
+    return `Short break after focus session ${count} of ${total}`;
+  }
+  return 'Long break. The next cycle starts after it.';
+}
+
 export function renderTimer(state) {
   const clockText = formatClock(state.remainingMs);
   const fraction = state.totalMs > 0 ? state.remainingMs / state.totalMs : 0;
@@ -51,8 +66,7 @@ export function renderTimer(state) {
   $('ring').style.strokeDashoffset = String(RING_LENGTH * (1 - fraction));
   document.body.dataset.phase = state.phase;
   $('phase-label').textContent = PHASE_NAMES[state.phase];
-  $('cycle-info').textContent =
-    `${state.cycleCount} of ${state.untilLong} before a long break`;
+  $('cycle-info').textContent = cycleText(state);
 
   $('btn-start').textContent = STATUS_LABELS[state.status];
   $('btn-reset').disabled = state.status === 'idle' && state.remainingMs === state.totalMs;
